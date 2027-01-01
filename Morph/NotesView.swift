@@ -132,7 +132,7 @@ fileprivate final class VoiceMemoController: NSObject, ObservableObject,
 
     func startRecording(completion: @escaping (String?) -> Void) {
         errorText = ""
-        AVAudioApplication.shared.requestRecordPermission { [weak self] granted in
+        AVAudioApplication.requestRecordPermission { [weak self] granted in
             DispatchQueue.main.async {
                 guard let self = self else { completion(nil); return }
                 guard granted else {

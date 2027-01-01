@@ -27,7 +27,7 @@ struct WavyProgress: View {
                 }
                 // Active track: sine wave, amplitude eases out near 100%.
                 if filled > 4 {
-                    let amp = min(4.5, height / 2 - 2) * (1 - progress.clamped01 * 0.55)
+                    let amp: CGFloat = min(4.5, height / 2 - 2) * CGFloat(1 - progress.clamped01 * 0.55)
                     var wave = Path()
                     let steps = max(8, Int(filled / 3))
                     for i in 0...steps {
