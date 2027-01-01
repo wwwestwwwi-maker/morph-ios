@@ -6,10 +6,22 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# On failure, print the tail of the build log as a workflow annotation so
-# the cause is visible without signing in to GitHub.
+# On failure, print the compiler error lines as ONE workflow annotation
+# (%0A-encoded newlines) so the cause is visible without signing in to
+# GitHub. GitHub shows at most ~10 annotations per step, so one encoded
+# annotation with every 'error:' line beats 60 one-line annotations whose
+# tail gets truncated away.
 LOG="$(mktemp)"
-trap 'code=$?; if [ $code -ne 0 ]; then echo "::error::build-ipa.sh failed (exit $code). Last log lines:"; tail -n 60 "$LOG" | sed "s/^/::error::/"; fi' EXIT
+report_failure() {
+  code=$?
+  if [ "$code" -ne 0 ]; then
+    ERRORS="$(grep -E 'error:|BUILD FAILED|fatal error' "$LOG" | head -n 40 || true)"
+    if [ -z "$ERRORS" ]; then ERRORS="$(tail -n 30 "$LOG")"; fi
+    ENCODED="$(printf 'build-ipa.sh failed (exit %s)\n%s' "$code" "$ERRORS" | sed 's/%/%25/g; s/\r/%0D/g' | awk '{printf "%s%%0A", $0}')"
+    echo "::error::$ENCODED"
+  fi
+}
+trap report_failure EXIT
 exec > >(tee -a "$LOG") 2>&1
 
 # --- App icon ----------------------------------------------------------

@@ -124,7 +124,7 @@ struct FocusView: View {
                                   title: running ? "Пауза" : (remaining < totalSeconds && remaining > 0 ? "Продолжить" : "Старт"),
                                   icon: running ? "pause.fill" : "play.fill",
                                   haptics: prefs.haptics.wrappedValue) {
-                        running ? pause() : start()
+                        if running { pause() } else { start() }
                     }
                 }
             }

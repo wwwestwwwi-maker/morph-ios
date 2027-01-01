@@ -120,7 +120,7 @@ struct LabView: View {
         }
     }
 
-    private func particleCanvas(size: CGSize) -> some View {
+    private func particleCanvas(size frameSize: CGSize) -> some View {
         Canvas { ctx, canvasSize in
             let bgRect = CGRect(origin: .zero, size: canvasSize)
             ctx.fill(Path(bgRect), with: .color(theme.isNothing ? theme.bg : theme.surface2))
@@ -157,7 +157,7 @@ struct LabView: View {
                 ctx.fill(Path(ellipseIn: rect), with: .color(color.opacity(p.life)))
             }
         }
-        .frame(width: size.width, height: size.height)
+        .frame(width: frameSize.width, height: frameSize.height)
     }
 
     private func particleColor(_ p: Particle) -> Color {
@@ -221,6 +221,7 @@ struct LabView: View {
         particles = next
     }
 
+    @MainActor
     private func shareSnapshot() {
         let snapshot = particleCanvas(size: CGSize(width: 360, height: 360))
         let renderer = ImageRenderer(content: snapshot)
@@ -358,7 +359,7 @@ struct LabView: View {
                               title: playing ? "Стоп" : "Играть петлю",
                               icon: playing ? "stop.fill" : "play.fill",
                               haptics: prefs.haptics.wrappedValue) {
-                    playing ? stopSequencer() : startSequencer()
+                    if playing { stopSequencer() } else { startSequencer() }
                 }
             }
         }
