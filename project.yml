@@ -15,8 +15,8 @@ targets:
       path: Morph/Info.plist
       properties:
         CFBundleDisplayName: MORPH
-        CFBundleShortVersionString: "1.0.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "2"
         UILaunchStoryboardName: ""
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -24,11 +24,14 @@ targets:
           - UIInterfaceOrientationPortrait
         UIRequiresFullScreen: false
         ITSAppUsesNonExemptEncryption: false
+        NSMicrophoneUsageDescription: "MORPH записывает голосовые заметки только когда ты нажимаешь запись."
+        NSLocationWhenInUseUsageDescription: "MORPH использует геолокацию только для компаса в инструментах."
+        NSCameraUsageDescription: "MORPH использует вспышку телефона как фонарик в инструментах."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tima.morph
-        MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "2.0.0"
+        CURRENT_PROJECT_VERSION: "2"
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: NO

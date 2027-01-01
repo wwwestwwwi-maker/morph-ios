@@ -189,11 +189,11 @@ struct MorphCard<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: r, style: .continuous)
-                    .fill(fill ?? theme.surface)
+                    .fill(fill ?? theme.surfaceContainer)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: r, style: .continuous)
-                    .stroke(theme.line, lineWidth: theme.isNothing ? 1 : 1.5)
+                    .stroke(theme.line, lineWidth: theme.isNothing ? 1 : 0)
             )
     }
 }
@@ -273,16 +273,16 @@ struct PrimaryButton: View {
                     .font(theme.bodyFont(16, weight: .bold))
                     .tracking(theme.labelTracking)
             }
-            .foregroundStyle(filled ? theme.onAccent : theme.text)
+            .foregroundStyle(filled ? theme.onPrimary : theme.onSecondaryContainer)
             .frame(maxWidth: .infinity)
             .frame(height: 56)
             .background(
                 RoundedRectangle(cornerRadius: theme.isNothing ? 16 : 28, style: .continuous)
-                    .fill(filled ? theme.accent : theme.surface2)
+                    .fill(filled ? theme.primary : theme.secondaryContainer)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: theme.isNothing ? 16 : 28, style: .continuous)
-                    .stroke(theme.line, lineWidth: filled ? 0 : 1)
+                    .stroke(theme.line, lineWidth: theme.isNothing && !filled ? 1 : 0)
             )
         }
         .buttonStyle(.plain)
@@ -303,7 +303,9 @@ struct MorphChip: View {
             action()
         } label: {
             HStack(spacing: 6) {
-                if let icon = icon {
+                if selected && !theme.isNothing {
+                    Image(systemName: "checkmark").font(.system(size: 12, weight: .heavy))
+                } else if let icon = icon {
                     Image(systemName: icon).font(.system(size: 13, weight: .bold))
                 }
                 Text(theme.label(title))
@@ -311,16 +313,16 @@ struct MorphChip: View {
                     .tracking(theme.labelTracking)
                     .lineLimit(1)
             }
-            .foregroundStyle(selected ? theme.onAccent : theme.text)
+            .foregroundStyle(selected ? theme.onSecondaryContainer : theme.onSurfaceVariant)
             .padding(.horizontal, 16)
             .frame(height: 42)
             .background(
                 RoundedRectangle(cornerRadius: theme.chipRadius, style: .continuous)
-                    .fill(selected ? theme.accent : theme.surface2)
+                    .fill(selected ? theme.secondaryContainer : theme.surfaceContainer)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: theme.chipRadius, style: .continuous)
-                    .stroke(theme.line, lineWidth: selected ? 0 : 1)
+                    .stroke(theme.outlineVariant, lineWidth: theme.isNothing && !selected ? 1 : 0)
             )
         }
         .buttonStyle(.plain)
@@ -341,15 +343,15 @@ struct CircleIconButton: View {
         } label: {
             Image(systemName: icon)
                 .font(.system(size: 17, weight: .bold))
-                .foregroundStyle(filled ? theme.onAccent : theme.text)
+                .foregroundStyle(filled ? theme.onPrimaryContainer : theme.text)
                 .frame(width: 48, height: 48)
                 .background(
                     RoundedRectangle(cornerRadius: theme.isNothing ? 14 : 24, style: .continuous)
-                        .fill(filled ? theme.accent : theme.surface2)
+                        .fill(filled ? theme.primaryContainer : theme.surfaceContainerHigh)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: theme.isNothing ? 14 : 24, style: .continuous)
-                        .stroke(theme.line, lineWidth: filled ? 0 : 1)
+                        .stroke(theme.line, lineWidth: theme.isNothing && !filled ? 1 : 0)
                 )
         }
         .buttonStyle(.plain)
@@ -384,16 +386,16 @@ struct StyleToggle: View {
                             .tracking(1.5)
                             .opacity(0.75)
                     }
-                    .foregroundStyle(selected ? theme.onAccent : theme.text)
+                    .foregroundStyle(selected ? theme.onPrimaryContainer : theme.text)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
                     .background(
                         RoundedRectangle(cornerRadius: theme.isNothing ? 16 : 26, style: .continuous)
-                            .fill(selected ? theme.accent : theme.surface2)
+                            .fill(selected ? theme.secondaryContainer : theme.surfaceContainer)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: theme.isNothing ? 16 : 26, style: .continuous)
-                            .stroke(theme.line, lineWidth: selected ? 0 : 1)
+                            .stroke(theme.line, lineWidth: theme.isNothing && !selected ? 1 : 0)
                     )
                 }
                 .buttonStyle(.plain)
@@ -405,11 +407,11 @@ struct StyleToggle: View {
     private func preview(for option: AppStyle, selected: Bool) -> some View {
         if option == .material {
             ZStack {
-                BlobShape(phase: 0.6, wobble: 0.16)
-                    .fill(selected ? theme.onAccent.opacity(0.9) : theme.accentChoice.color)
+                ExpressiveShape(kind: .cookie)
+                    .fill(selected ? theme.primary : theme.seed)
                     .frame(width: 52, height: 44)
-                BlobShape(phase: 2.4, wobble: 0.18)
-                    .fill(selected ? theme.onAccent.opacity(0.45) : theme.accentChoice.secondary)
+                ExpressiveShape(kind: .clover)
+                    .fill(selected ? theme.tertiary : theme.tertiaryContainer)
                     .frame(width: 34, height: 30)
                     .offset(x: 16, y: 8)
             }
@@ -434,6 +436,7 @@ struct AccentPicker: View {
     let haptics: Bool
 
     var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 12) {
             ForEach(AccentChoice.allCases, id: \.self) { choice in
                 let selected = accent == choice
@@ -445,7 +448,7 @@ struct AccentPicker: View {
                 } label: {
                     VStack(spacing: 6) {
                         ZStack {
-                            Circle().fill(choice.color)
+                            ExpressiveShape(kind: .cookie).fill(choice.color)
                                 .frame(width: selected ? 46 : 38, height: selected ? 46 : 38)
                             if selected {
                                 Image(systemName: "checkmark")
@@ -459,10 +462,12 @@ struct AccentPicker: View {
                             .foregroundStyle(selected ? theme.text : theme.muted)
                             .lineLimit(1)
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(width: 64)
                 }
                 .buttonStyle(.plain)
             }
+        }
+        .padding(.horizontal, 2)
         }
     }
 }
@@ -483,12 +488,12 @@ struct EmptyState: View {
                     .frame(width: 72, height: 72)
             } else {
                 ZStack {
-                    BlobShape(phase: 1.2, wobble: 0.14)
-                        .fill(theme.accent.opacity(0.18))
+                    ExpressiveShape(kind: theme.heroShapeKind)
+                        .fill(theme.primaryContainer)
                         .frame(width: 84, height: 84)
                     Image(systemName: icon)
                         .font(.system(size: 30, weight: .bold))
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(theme.onPrimaryContainer)
                 }
             }
             Text(theme.label(title))

@@ -110,13 +110,17 @@ codesign --force --deep --sign - --timestamp=none "$APP"
 codesign --verify --deep --strict "$APP"
 echo "Ad-hoc signature OK"
 
-VERSION="1.0.0"
+VERSION="2.0.0"
 IPA="Morph-v${VERSION}.ipa"
-rm -rf Payload "$IPA"
+rm -rf Payload "$IPA" Morph-v1.0.0.ipa
 mkdir -p Payload
 cp -R "$APP" Payload/
 zip -r "$IPA" Payload >/dev/null
 rm -rf Payload
 
-ls -lh "$IPA"
-echo "Done: $IPA"
+# Тима's existing workflow publishes Morph-v1.0.0.ipa from release v1.0.0;
+# ship the same v2.0.0 build under that asset name too so the publish
+# step finds its file. The app inside is version 2.0.0 (2).
+cp "$IPA" Morph-v1.0.0.ipa
+ls -lh "$IPA" Morph-v1.0.0.ipa
+echo "Done: $IPA (also copied to Morph-v1.0.0.ipa for the workflow)"
